@@ -20,8 +20,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.normpath(os.path.join(HERE, "..", "stl"))
 
 # ---------------------------------------------------------------- Parameter
-TIRE_OD, TIRE_W = 33.7, 13.85          # CyberBrick Gummireifen (Datenblatt)
-RIM_SEAT = 24.5                         # PRUEFEN: Innendurchmesser Gummireifen (fit_test)
+TIRE_OD, TIRE_W = 30.0, 13.85          # Gummireifen: Aussen-Ø gemessen 30 mm (Datenblatt sagt 33,7); Breite PRUEFEN
+RIM_SEAT = 27.0                         # Felgenbett-Ø (gemessen ca. 27 mm, mit fit_test bestaetigen)
 SPLINE_D = 4.8                          # PRUEFEN: Servo-Abtrieb (Verzahnung) Ø
 SERVO_L, SERVO_W, SERVO_H = 22.8, 12.2, 22.7   # PRUEFEN: 9g-Servo Körper (SG90-Bauform)
 SERVO_TAB_L, SERVO_TAB_FROM_TOP, SERVO_HOLES = 32.2, 6.8, 27.6
@@ -86,12 +86,18 @@ def magnet_pocket(at, axis="z", direction=1):
         return cyl(h, MAG_D / 2, "x", (x - h if direction > 0 else x - 0.2, y, z))
 
 # ---------------------------------------------------------------- Felgen
-def rim_face():
+RIM_FACE_D = 25.9                       # Felgenstern aus dem Originalmodell (1:24)
+
+def rim_face(diameter=None):
     t = trimesh.load(os.path.join(HERE, "data", "rim_face.stl"))
-    return from_trimesh(t)          # Ø 25.9, Dicke 3.44, Außenseite oben (z max)
+    m = from_trimesh(t)              # Ø 25.9, Dicke 3.44, Außenseite oben (z max)
+    if diameter:
+        k = diameter / RIM_FACE_D
+        m = m.scale([k, k, 1.0])
+    return m
 
 def wheel(front: bool):
-    face = rim_face()
+    face = rim_face(RIM_SEAT + 1.0)                                    # Stern deckt den Reifenwulst ab
     fz = face.bounding_box()
     face_h = fz[5] - fz[2]
     body = cyl(TIRE_W, RIM_SEAT / 2)                                   # Felgenbett (massiv, Infill)
@@ -197,9 +203,9 @@ def knuckle(left: bool):
     return k
 
 # ---------------------------------------------------------------- Reserverad-Spender
-SP_DEPTH, SP_ID = TIRE_W, 30.2
+SP_DEPTH, SP_ID = TIRE_W, TIRE_OD - 3.5
 PLATE_T, ROTOR_T, RES_LEDGE = 3.0, 3.4, 0.6
-POCKET_R, POCKET_D = 10.5, 3.8
+POCKET_R, POCKET_D = SP_ID / 2 - 3.6, 3.8
 
 def spare_drum():
     """Reserverad: Reifenschale + Felgenstern, hinten offen. Lokale Achse z, Rückseite z=0."""
@@ -208,12 +214,12 @@ def spare_drum():
     # Profil: 24 Querrillen
     grooves = [box(-0.5, 0.5, R - 0.6, R + 1, 1.5, SP_DEPTH - 1.5).rotate([0, 0, i * 15]) for i in range(24)]
     d = outer - union(grooves)
-    face = rim_face(); fb = face.bounding_box(); fh = fb[5] - fb[2]
+    face = rim_face(TIRE_OD - 2.4); fb = face.bounding_box(); fh = fb[5] - fb[2]
     d = d - cyl(SP_DEPTH - fh + 0.01, SP_ID / 2, at=(0, 0, -0.01))                # Hohlraum
     d = union([d, face.translate([0, 0, SP_DEPTH + 0.3 - fh])])
     # Anschlag für den Rotor
     z_ledge = PLATE_T + ROTOR_T + 0.3
-    d = union([d, cyl(RES_LEDGE, SP_ID / 2 + 0.2, at=(0, 0, z_ledge)) - cyl(RES_LEDGE + 1, 13.0, at=(0, 0, z_ledge - 0.5))])
+    d = union([d, cyl(RES_LEDGE, SP_ID / 2 + 0.2, at=(0, 0, z_ledge)) - cyl(RES_LEDGE + 1, SP_ID / 2 - 2.2, at=(0, 0, z_ledge - 0.5))])
     d = d - cyl(SP_DEPTH + 2, 5.0 + CLR / 2, at=(0, 0, 0))                          # Einfüllöffnung (Radkappe)
     d = d - box(-2.2, 2.2, -R - 1, -SP_ID / 2 + 0.5, -0.1, PLATE_T)                # Auslass-Schlitz unten
     return d
@@ -305,23 +311,22 @@ def roof_box():
 
 # ---------------------------------------------------------------- Passtest
 def fit_test():
-    base = box(0, 92, 0, 40, 0, 2.0)
+    base = box(0, 180, 0, 44, 0, 2.0)
     parts = [base]
     cuts = []
-    for i, d in enumerate((23.0, 23.5, 24.0, 24.5, 25.0, 25.5)):                    # Felgenbett-Ringe
-        parts.append(cyl(6.0, d / 2, at=(8 + i * 15, 10, 2.0)) - cyl(7, d / 2 - 1.6, at=(8 + i * 15, 10, 1.5)))
+    for i, d in enumerate((26.0, 26.5, 27.0, 27.5, 28.0, 28.5)):                    # Felgenbett-Ringe
+        parts.append(cyl(6.0, d / 2, at=(15 + i * 30, 16, 2.0)) - cyl(7, d / 2 - 1.6, at=(15 + i * 30, 16, 1.5)))
     for i, d in enumerate((4.6, 4.7, 4.8, 4.9, 5.0)):                               # Servo-Verzahnung
-        parts.append(cyl(4.0, 4.0, at=(8 + i * 10, 30, 2.0)))
-        cuts.append(cyl(5.0, d / 2, at=(8 + i * 10, 30, 2.5)))
+        parts.append(cyl(4.0, 4.0, at=(8 + i * 10, 38, 2.0)))
+        cuts.append(cyl(5.0, d / 2, at=(8 + i * 10, 38, 2.5)))
     for i, d in enumerate((4.2, 4.4, 4.6)):                                          # Magnettaschen
-        cuts.append(cyl(MAG_H + 0.1, d / 2, at=(60 + i * 8, 30, 2.0 - MAG_H - 0.05)))
-    parts.append(box(84, 90, 24, 37, 2.0, 2.5))
-    win = box(30, 30 + SERVO_L + 2 * CLR, -1, 1, 0, 0)                               # Platzhalter
+        cuts.append(cyl(MAG_H + 0.1, d / 2, at=(70 + i * 8, 38, 2.0 - MAG_H - 0.05)))
+        win = box(30, 30 + SERVO_L + 2 * CLR, -1, 1, 0, 0)                               # Platzhalter
     t = union(parts) - union(cuts)
     # Servo-Fenster als Rahmen
     frame = box(0, SERVO_TAB_L + 8, 0, SERVO_W + 8, 0, 2.5) - box(4 - CLR, 4 + SERVO_L + CLR, 4 - CLR, 4 + SERVO_W + CLR, -1, 4)
     frame = frame - union([cyl(4, 0.95, at=(4 + SERVO_L / 2 + s * SERVO_HOLES / 2, 4 + SERVO_W / 2, -1)) for s in (-1, 1)])
-    return union([t, frame.translate([0, 42, 0])])
+    return union([t, frame.translate([100, 33, 0])])
 
 # ---------------------------------------------------------------- main
 if __name__ == "__main__":

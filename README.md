@@ -29,7 +29,7 @@ Gebaut mit dem **Bambu Lab CyberBrick Ultimate Kit**, gedruckt auf einem **Bambu
 | Eigenschaft | Wert |
 |---|---|
 | Vorbild | Land Rover Defender 110 (ab 2020) |
-| Maßstab | 1:24, abgeleitet aus den CyberBrick-Reifen (Ø 33,7 × 13,85 mm) |
+| Maßstab | 1:24. Die Karosse ist so gewählt, dass das iPhone reinpasst. Die Kit-Reifen (gemessen Ø 30 mm) sind ein wenig kleiner als maßstäblich. |
 | Maße | 197,8 × 88,0 × 68,4 mm (L × B × H), passt am Stück auf die P2S-Platte |
 | Wandstärke | 2 mm, Boden offen ab 13,8 mm über Grund |
 | Radhäuser | frei für Kit-Reifen; vorne mit Spiel zum Lenken |

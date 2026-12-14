@@ -10,7 +10,7 @@ Einige Maße der Kit-Teile sind nur angenommen. Der Passtest prüft sie, bevor d
 
 | Prüfen | Teil auf dem Passtest | Wenn es nicht passt |
 |---|---|---|
-| Gummireifen-Sitz | 6 Ringe Ø 23,0 bis 25,5 | Den Ring nehmen, auf dem der Reifen stramm sitzt. Seinen Wert als `RIM_SEAT` eintragen (Standard 24,5). |
+| Gummireifen-Sitz | 6 Ringe Ø 26,0 bis 28,5 (links nach rechts) | Den Ring nehmen, auf dem der Reifen stramm sitzt. Seinen Wert als `RIM_SEAT` eintragen (Standard 27,0). |
 | Servo-Abtrieb | 5 Bohrungen Ø 4,6 bis 5,0 | Die Bohrung nehmen, die sich mit leichtem Druck auf die Servo-Verzahnung schieben lässt, und als `SPLINE_D` eintragen (Standard 4,8). |
 | Magnete 4 × 2 mm | 3 Taschen Ø 4,2 / 4,4 / 4,6 | Die Tasche nehmen, in der der Magnet stramm sitzt, und als `MAG_D` eintragen (Standard 4,4). |
 | 9g-Servo | Rahmen mit Fenster | Das Servo muss durchs Fenster rutschen, die Laschen liegen auf. Sonst `SERVO_L`/`SERVO_W` anpassen. |
@@ -47,7 +47,7 @@ Alle Teile in PLA, 0,4-mm-Düse, 0,2 mm Schichthöhe. Wo nichts steht: 3 Wände,
 | Multi-Function Core Board + Receiver Shield | 1 + 1 | Kit |
 | 9g-Servo 360° (Dauerdrehung) | 2 | Kit, Antrieb hinten |
 | 9g-Servo 180° | 1 | Kit, Leckerli-Spender |
-| Gummireifen Ø 33,7 × 13,85 | 4 | Kit |
+| Gummireifen Ø 30 (gemessen) | 4 | Kit |
 | Akku 14500 7,4 V | 1 | Kit |
 | Power Switch Modul | 1 | Kit |
 | WS2812 LED-Hub + LEDs | 1 + 2–4 | Kit, Scheinwerfer und Statusfarbe |
