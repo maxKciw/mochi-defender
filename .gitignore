@@ -52,3 +52,10 @@ out/
 # Editor and OS files
 .vscode-test/
 .DS_Store
+
+# Python / Expo
+__pycache__/
+.expo/
+ios/
+android/
+.DS_Store

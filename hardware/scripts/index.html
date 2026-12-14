@@ -1,0 +1,23 @@
+<!doctype html><html><body style="margin:0;background:#eef0f2">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const W=900,H=600;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(W,H); r.setClearColor(0xeef0f2); document.body.appendChild(r.domElement);
+const sc=new THREE.Scene();
+sc.add(new THREE.HemisphereLight(0xffffff,0x667788,1.4));
+const d=new THREE.DirectionalLight(0xffffff,1.6); d.position.set(150,250,200); sc.add(d);
+const d2=new THREE.DirectionalLight(0xffffff,0.6); d2.position.set(-200,100,-150); sc.add(d2);
+const cam=new THREE.PerspectiveCamera(30,W/H,1,3000);
+window.views=null;
+new GLTFLoader().load('preview.glb',g=>{
+  const o=g.scene; o.rotation.x=-Math.PI/2;   // Z up -> Y up
+  o.traverse(m=>{if(m.isMesh){m.material=new THREE.MeshStandardMaterial({color:0x8a9a6a,roughness:.55,metalness:.05,side:THREE.DoubleSide}); m.geometry.computeVertexNormals();}});
+  sc.add(o);
+  const b=new THREE.Box3().setFromObject(o), c=b.getCenter(new THREE.Vector3());
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(800,800),new THREE.MeshStandardMaterial({color:0xdfe3e6}));ground.rotation.x=-Math.PI/2;ground.position.y=0;sc.add(ground);
+  window.shot=(az,el,dist)=>{const a=az*Math.PI/180,e=el*Math.PI/180; cam.position.set(c.x+dist*Math.cos(e)*Math.cos(a),c.y+dist*Math.sin(e),c.z+dist*Math.cos(e)*Math.sin(a)); cam.lookAt(c); r.render(sc,cam); return true;};
+  window.ready=true;
+});
+</script></body></html>
