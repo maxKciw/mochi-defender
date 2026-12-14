@@ -11,13 +11,56 @@
       "infoPlist": {
         "NSCameraUsageDescription": "Die Kamera sucht Mochi.",
         "NSBluetoothAlwaysUsageDescription": "Bluetooth verbindet das iPhone mit dem Defender.",
-        "UIRequiresFullScreen": true
+        "UIRequiresFullScreen": true,
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "plugins": [
-      ["expo-build-properties", { "ios": { "deploymentTarget": "15.1" } }],
-      ["react-native-vision-camera", { "cameraPermissionText": "Die Kamera sucht Mochi.", "enableMicrophonePermission": false }],
-      ["react-native-ble-plx", { "isBackgroundEnabled": false, "modes": [], "bluetoothAlwaysPermission": "Bluetooth verbindet das iPhone mit dem Defender." }]
-    ]
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "deploymentTarget": "15.1"
+          }
+        }
+      ],
+      [
+        "react-native-vision-camera",
+        {
+          "cameraPermissionText": "Die Kamera sucht Mochi.",
+          "enableMicrophonePermission": false
+        }
+      ],
+      [
+        "react-native-ble-plx",
+        {
+          "isBackgroundEnabled": false,
+          "modes": [],
+          "bluetoothAlwaysPermission": "Bluetooth verbindet das iPhone mit dem Defender."
+        }
+      ],
+      "expo-asset",
+      "expo-font"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "a741b24b-65cc-47c4-89a0-aa5e0a0724da"
+      }
+    },
+    "owner": "maximilianwick",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/a741b24b-65cc-47c4-89a0-aa5e0a0724da"
+    },
+    "android": {
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "android.permission.BLUETOOTH_CONNECT"
+      ]
+    }
   }
 }
