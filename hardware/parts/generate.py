@@ -113,6 +113,24 @@ def wheel(front: bool):
         w = w - cyl(2.2, 2.4, at=(0, 0, TIRE_W + 0.5 - 2.0))           # Senkung Schraubenkopf
     return w
 
+# ---------------------------------------------------------------- iPhone-Klemmen
+PHONE_W, PHONE_L, PHONE_T = 67.1, 138.3, 7.1           # iPhone 6s
+PHONE_CLR = 0.3                                         # Spiel seitlich je Seite
+CLIP_T, CLIP_LIP = 1.2, 0.7                             # Armstaerke, Rastnase
+
+def phone_clip(x, side, z0, length=8.0):
+    """Federnder Klemmarm an einer Handyseite (side=-1 rechts, +1 links), Rastnase ueber der runden Kante."""
+    yi = YC + side * (PHONE_W / 2 + PHONE_CLR)          # Innenseite des Arms
+    yo = yi + side * CLIP_T
+    ya, yb = sorted((yi, yo))
+    arm = box(x - length / 2, x + length / 2, ya, yb, z0 - 1.6, z0 + PHONE_T - 0.4)
+    zl = z0 + PHONE_T - 1.6                              # Nase sitzt ueber der oberen Rundung
+    lip = Manifold.batch_hull([
+        box(x - length / 2, x + length / 2, *sorted((yi, yi - side * CLIP_LIP)), zl - 0.3, zl),
+        box(x - length / 2, x + length / 2, *sorted((yi, yi - side * 0.05)), z0 + PHONE_T - 0.6, z0 + PHONE_T - 0.4),
+    ])
+    return union([arm, lip])
+
 # ---------------------------------------------------------------- Chassis
 def servo_wall(y_tab, side):
     """Halteplatte für ein Antriebsservo. side=-1: Abtrieb zeigt nach -Y."""
@@ -159,7 +177,8 @@ def chassis():
     for x0, x1 in ((33.5, 51.0), (150.5, 173.0)):                       # Freigang Radhaeuser
         for y0, y1 in ((0, 26.6), (YC * 2 - 26.6, 90)):
             tray = tray - box(x0, x1, y0, y1, 35, 39)
-    tray = union([tray, box(35, 36.8, YC - 17, YC + 17, 38.0, 41.5),          # Anschlag hinten
+    clips = [phone_clip(x, sd, 38.0) for x in (62.0, 112.0) for sd in (-1, 1)]   # Klemmen seitlich
+    tray = union([tray] + clips + [box(35, 36.8, YC - 17, YC + 17, 38.0, 41.5),          # Anschlag hinten
                   box(175.6, 177, YC - 30, YC - 22, 38.0, 39.6),              # Anschlaege vorne
                   box(175.6, 177, YC + 22, YC + 30, 38.0, 39.6)])
     parts.append(tray)
@@ -328,10 +347,17 @@ def fit_test():
     frame = frame - union([Manifold.batch_hull([cyl(4, 0.95, at=(4 + SERVO_L / 2 + s * d / 2, 4 + SERVO_W / 2, -1)) for d in (25.0, 28.0)]) for s in (-1, 1)])
     return union([t, frame.translate([100, 33, 0])])
 
+def phone_clip_test():
+    """Kurzes Stueck Tablett mit zwei Klemmen: iPhone muss hoerbar einrasten und fest sitzen."""
+    plate = box(0, 12, YC - 36.5, YC + 36.5, 36.4, 38.0)
+    t = union([plate, phone_clip(6.0, -1, 38.0, 10.0), phone_clip(6.0, 1, 38.0, 10.0)])
+    return t
+
 # ---------------------------------------------------------------- main
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     export(fit_test(), "00_passtest.stl")
+    export(phone_clip_test(), "01_passtest_iphone_klemme.stl")
     export(wheel(front=False), "felge_hinten_servo_x2.stl")
     export(wheel(front=True), "felge_vorne_x2.stl")
     export(chassis(), "chassis.stl")

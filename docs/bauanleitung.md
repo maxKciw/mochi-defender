@@ -14,6 +14,7 @@ Einige Maße der Kit-Teile sind nur angenommen. Der Passtest prüft sie, bevor d
 | Servo-Abtrieb | 5 Bohrungen Ø 4,6 bis 5,0 | Die Bohrung nehmen, die sich mit leichtem Druck auf die Servo-Verzahnung schieben lässt, und als `SPLINE_D` eintragen (Standard 4,8). |
 | Magnete 4 × 2 mm | 3 Taschen Ø 4,2 / 4,4 / 4,6 | Die Tasche nehmen, in der der Magnet stramm sitzt, und als `MAG_D` eintragen (Standard 4,4). |
 | 9g-Servo | Rahmen mit Fenster (23 × 10 mm, Langlöcher) | Das Servo muss durchs Fenster rutschen, die Laschen liegen auf, die Schrauben treffen die Langlöcher. Sonst `SERVO_L`/`SERVO_W` anpassen. |
+| iPhone-Klemmen | `01_passtest_iphone_klemme.stl` (eigenes Teil, ca. 10 Min.): Stück Handy-Tablett mit zwei Klemmarmen | iPhone mit Display nach unten einlegen und andrücken. Es soll hörbar einrasten, ohne Wackeln sitzen und sich mit etwas Hebeln wieder lösen. Zu locker: `CLIP_LIP` größer (Standard 0,7) oder `PHONE_CLR` kleiner (Standard 0,3). Zu stramm: umgekehrt. Mit Hülle: `PHONE_W` auf die Breite mit Hülle setzen. |
 
 Danach `python3 hardware/parts/generate.py` laufen lassen. Die STL-Dateien werden dann neu erzeugt.
 
