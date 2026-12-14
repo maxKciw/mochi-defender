@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-nat
 import { StatusBar } from "expo-status-bar";
 import { useKeepAwake } from "expo-keep-awake";
 import { Accelerometer } from "expo-sensors";
+import * as Speech from "expo-speech";
 import { Camera, useCameraDevice, useCameraPermission } from "react-native-vision-camera";
 import { detectAnimals } from "../modules/animal-detector";
 
@@ -11,6 +12,7 @@ import { CarMode, driveCmd, lightCmd, timeoutCmd, treatCmd } from "./protocol";
 import { AutoState, initialAuto, Phase, step } from "./autonomy";
 import { bestDog, Rotation, Target } from "./vision";
 import { initialLimiter, LimiterState, msUntilAllowed, recordTreat } from "./treatLimiter";
+import { eventForTransition, initialVoice, pickPhrase, VoiceState } from "./voice";
 import { DEFAULT_SETTINGS, loadLimiter, loadSettings, saveLimiter, saveSettings, Settings } from "./settings";
 
 const TICK_MS = 100;
@@ -42,6 +44,7 @@ export default function App() {
   const lastColor = useRef<number | null>(null);
   const manualDrive = useRef<[number, number] | null>(null);
   const phaseRef = useRef<Phase>("AUS");
+  const voiceRef = useRef<VoiceState>(initialVoice());
   const live = useRef({ enabled, carMode, settings, limiter });
   live.current = { enabled, carMode, settings, limiter };
 
@@ -126,7 +129,16 @@ export default function App() {
         treatAllowedInMs: Number.isFinite(allowedIn) ? allowedIn : 24 * 3600_000,
       });
       autoRef.current = next;
-      if (next.phase !== phaseRef.current) { phaseRef.current = next.phase; setPhase(next.phase); }
+      if (next.phase !== phaseRef.current) {
+        const ev = eventForTransition(phaseRef.current, next.phase);
+        phaseRef.current = next.phase;
+        setPhase(next.phase);
+        if (ev && s.voice) {
+          const [vs, phrase] = pickPhrase(voiceRef.current, ev, now);
+          voiceRef.current = vs;
+          if (phrase) Speech.speak(phrase, { language: "de-DE", rate: 1.0, pitch: 1.1 });
+        }
+      }
       if (out.drive) c.send(driveCmd(out.drive[0], out.drive[1]));
       if (out.treat) giveTreat(now);
       if (en && out.color !== lastColor.current) { lastColor.current = out.color; c.send(lightCmd(out.color)); }
@@ -199,6 +211,10 @@ export default function App() {
           <Stepper label="Leckerlis pro Tag" value={settings.maxPerDay} step={1} min={1} max={50} onChange={(v) => update({ maxPerDay: v })} />
           <Stepper label="Fernbedienung hat Vorrang (s)" value={settings.overrideTimeoutS} step={5} min={5} max={600} onChange={(v) => update({ overrideTimeoutS: v })} />
           <Stepper label="Stoss-Empfindlichkeit (g)" value={settings.bumpG} step={0.1} min={0.2} max={2} onChange={(v) => update({ bumpG: Math.round(v * 10) / 10 })} />
+          <View style={st.between}>
+            <Text style={st.label}>Sprachausgabe</Text>
+            <Switch value={settings.voice} onValueChange={(v) => update({ voice: v })} />
+          </View>
           <View style={st.between}>
             <Text style={st.label}>Kamera-Drehung</Text>
             <Pressable onPress={() => update({ rotation: (((settings.rotation + 90) % 360) as Rotation) })}>

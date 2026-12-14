@@ -7,6 +7,7 @@ Expo (SDK 52) mit TypeScript, läuft auf dem **iPhone 6s mit iOS 15**. Das iPhon
 - **Autopilot** (`src/autonomy.ts`): Er sucht durch Drehen auf der Stelle, fährt zu Mochi und lenkt dabei zur Bildmitte. Ist er nah genug, gibt es ein Leckerli, danach weicht er zurück und wartet. Ohne Abstandssensor fährt er nur geradeaus, wenn er Mochi sieht.
 - **Stoß-Erkennung** über den Beschleunigungssensor: Bei einem Stoß setzt er zurück und dreht in die andere Richtung.
 - **Leckerli-Grenzen:** Mindestabstand (Standard 20 min) und Tageshöchstmenge (Standard 8).
+- **Sprachausgabe:** Er spricht offline mit der deutschen iOS-Stimme und hat zufällig gemischte Sprüche für „Mochi gesehen“, „Leckerli“, „Mochi weg“, „angestoßen“, „Fernbedienung übernimmt“ und „Pause“. Damit es nicht nervt, wartet er zwischen gleichen Sprüchen. Die Sprüche stehen in `src/voice.ts` und lassen sich dort leicht anpassen. In den Einstellungen abschaltbar.
 - **Testfahrt und Kalibrierung** für Raddrehrichtung und Kamera-Drehung.
 
 ## Bauen und aufs iPhone bringen

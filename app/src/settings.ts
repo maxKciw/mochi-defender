@@ -9,10 +9,11 @@ export interface Settings {
   rotation: Rotation;       // Kamera-Drehung
   mirror: boolean;          // Kamerabild gespiegelt
   bumpG: number;            // Stoss-Schwelle in g
+  voice: boolean;           // Sprueche ansagen
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  minIntervalMin: 20, maxPerDay: 8, overrideTimeoutS: 10, rotation: 0, mirror: false, bumpG: 0.6,
+  minIntervalMin: 20, maxPerDay: 8, overrideTimeoutS: 10, rotation: 0, mirror: false, bumpG: 0.6, voice: true,
 };
 
 const KEY = "mochi.settings.v1";
