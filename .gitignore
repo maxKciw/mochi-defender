@@ -56,6 +56,6 @@ out/
 # Python / Expo
 __pycache__/
 .expo/
-ios/
-android/
+app/ios/
+app/android/
 .DS_Store
