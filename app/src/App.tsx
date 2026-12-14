@@ -3,7 +3,6 @@ import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-nat
 import { StatusBar } from "expo-status-bar";
 import { useKeepAwake } from "expo-keep-awake";
 import { Accelerometer } from "expo-sensors";
-import * as Speech from "expo-speech";
 import { Camera, useCameraDevice, useCameraPermission } from "react-native-vision-camera";
 import { detectAnimals } from "../modules/animal-detector";
 
@@ -13,6 +12,7 @@ import { AutoState, initialAuto, Phase, step } from "./autonomy";
 import { bestDog, Rotation, Target } from "./vision";
 import { initialLimiter, LimiterState, msUntilAllowed, recordTreat } from "./treatLimiter";
 import { eventForTransition, initialVoice, pickPhrase, VoiceState } from "./voice";
+import { say } from "./speaker";
 import { DEFAULT_SETTINGS, loadLimiter, loadSettings, saveLimiter, saveSettings, Settings } from "./settings";
 
 const TICK_MS = 100;
@@ -136,7 +136,7 @@ export default function App() {
         if (ev && s.voice) {
           const [vs, phrase] = pickPhrase(voiceRef.current, ev, now);
           voiceRef.current = vs;
-          if (phrase) Speech.speak(phrase, { language: "de-DE", rate: 1.0, pitch: 1.1 });
+          if (phrase) void say(phrase);
         }
       }
       if (out.drive) c.send(driveCmd(out.drive[0], out.drive[1]));

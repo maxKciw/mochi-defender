@@ -33,3 +33,17 @@ npm run typecheck
 3. **Kamera kalibrieren:** Mochi oder ein Hundefoto links vors Auto halten. Unter „Autopilot“ muss „links“ stehen. Sonst Kamera-Drehung oder Spiegeln ändern.
 4. Leckerli-Taste testen.
 5. Autopilot einschalten, das iPhone mit dem Bildschirm nach unten einlegen, die Karosse drauf.
+
+## Stimme (Gradium Phonon)
+
+Die Sprüche aus `src/voice.ts` liegen als fertige Aufnahmen in `assets/voice` und werden ohne Netz abgespielt
+(`src/speaker.ts`). Fehlt eine Aufnahme oder das Audio-Modul im Build, spricht die iOS-Stimme.
+Erzeugt werden sie lokal mit Gradiums offenem Modell Phonon (`gradium/phonon-40m-de`, CC BY-NC 4.0, nur
+nicht-kommerziell), ohne Cloud und ohne API-Key. Nach jeder Textänderung neu erzeugen:
+
+```bash
+tools/voice/build-pack.sh <paket-ordner> <ordner-mit-modelldateien>   # einmalig
+node --experimental-strip-types tools/voice/generate.mjs <paket-ordner>
+```
+
+Der Name wird als „Motschi“ an die Stimme gegeben, damit sie ihn richtig ausspricht. Braucht macOS mit Google Chrome.

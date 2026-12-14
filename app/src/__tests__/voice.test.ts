@@ -1,3 +1,6 @@
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { eventForTransition, initialVoice, pickPhrase, PHRASES } from "../voice";
 
@@ -29,5 +32,14 @@ describe("voice", () => {
     expect(p).not.toBeNull();
     [s, p] = pickPhrase(s, "leckerli", 600);
     expect(p).not.toBeNull();
+  });
+
+  it("hat für jeden Spruch eine Gradium-Aufnahme", () => {
+    const map = readFileSync(join(__dirname, "../voiceClips.ts"), "utf8");
+    for (const phrase of Object.values(PHRASES).flat()) {
+      const id = createHash("sha1").update(phrase).digest("hex").slice(0, 10);
+      expect(existsSync(join(__dirname, `../../assets/voice/${id}.m4a`)), phrase).toBe(true);
+      expect(map, phrase).toContain(`${JSON.stringify(phrase)}: require("../assets/voice/${id}.m4a")`);
+    }
   });
 });

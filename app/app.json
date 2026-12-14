@@ -32,14 +32,6 @@
           "enableMicrophonePermission": false
         }
       ],
-      [
-        "react-native-ble-plx",
-        {
-          "isBackgroundEnabled": false,
-          "modes": [],
-          "bluetoothAlwaysPermission": "Bluetooth verbindet das iPhone mit dem Defender."
-        }
-      ],
       "expo-asset",
       "expo-font"
     ],

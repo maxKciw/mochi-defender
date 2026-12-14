@@ -1,0 +1,40 @@
+<!doctype html>
+<html>
+  <head><meta charset="utf-8" /><title>Mochi voice</title></head>
+  <body>
+    <!-- Erzeugt die Sprüche mit Gradiums Phonon und schickt jede WAV an generate.mjs zurück. -->
+    <script src="phonon.js"></script>
+    <script>
+      const log = (text) => fetch('/log', { method: 'POST', body: text });
+      const url = async (name) => new URL(name, location.href).href;
+      (async () => {
+        try {
+          const phrases = await (await fetch('/phrases.json')).json();
+          const hasVoice = (await fetch('voice.safetensors', { method: 'HEAD' })).ok;
+          const tts = await Phonon.PhononTTS.load({
+            lang: 'de', cache: false, threads: 1, device: 'cpu',
+            workerUrl: await url('phonon.worker.js'),
+            wasmUrl: await url('phonon_tts_bg.wasm'),
+            simdWasmUrl: await url('phonon_tts_simd_bg.wasm'),
+            model: {
+              weights: { q8: await url('model.q8.gguf') },
+              tokenizer: await url('tokenizer.json'),
+              config: await url('config.json'),
+              voices: { default: await url(hasVoice ? 'voice.safetensors' : 'default-voice.safetensors') },
+              defaultVoice: 'default',
+            },
+          });
+          for (const { id, text, spoken } of phrases) {
+            const pcm = await tts.synth(spoken);
+            const wav = Phonon.encodeWav(pcm, tts.sampleRate);
+            await fetch('/clip/' + id, { method: 'POST', body: wav });
+            await log(`${id} ${(pcm.length / tts.sampleRate).toFixed(1)} s  ${text}`);
+          }
+          await fetch('/done', { method: 'POST' });
+        } catch (error) {
+          await fetch('/fail', { method: 'POST', body: String((error && error.stack) || error) });
+        }
+      })();
+    </script>
+  </body>
+</html>
