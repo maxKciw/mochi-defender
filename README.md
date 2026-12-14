@@ -75,6 +75,18 @@ Alle Druckteile liegen in [`hardware/stl/`](hardware/stl/). **Die Bauanleitung s
 
 Alle Teile sind parametrisch und werden mit `python3 hardware/parts/generate.py` erzeugt. `python3 hardware/parts/assemble.py` setzt alles zusammen und prüft auf Kollisionen.
 
+## Software
+
+| Teil | Was | Doku |
+|---|---|---|
+| Firmware | MicroPython fürs Core Board: Fernbedienung mit Vorrang, Bluetooth zum iPhone, Spender | [`firmware/README.md`](firmware/README.md) |
+| App | Expo/TypeScript fürs iPhone 6s: Mochi-Erkennung mit Apple Vision, Autopilot, Leckerli-Grenzen | [`app/README.md`](app/README.md) |
+
+```
+iPhone (App)  ── Bluetooth LE ──►  Core Board im Auto  ◄── CyberBrick-Funk ──  Fernbedienung
+ Kamera, Vision, Autopilot           Servos, Spender, LEDs                       hat immer Vorrang
+```
+
 ## Repo-Aufbau
 
 ```

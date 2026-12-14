@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "Mochi Defender",
+    "slug": "mochi-defender",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "bundleIdentifier": "de.maxwick.mochidefender",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSCameraUsageDescription": "Die Kamera sucht Mochi.",
+        "NSBluetoothAlwaysUsageDescription": "Bluetooth verbindet das iPhone mit dem Defender.",
+        "UIRequiresFullScreen": true
+      }
+    },
+    "plugins": [
+      ["expo-build-properties", { "ios": { "deploymentTarget": "15.1" } }],
+      ["react-native-vision-camera", { "cameraPermissionText": "Die Kamera sucht Mochi.", "enableMicrophonePermission": false }],
+      ["react-native-ble-plx", { "isBackgroundEnabled": false, "modes": [], "bluetoothAlwaysPermission": "Bluetooth verbindet das iPhone mit dem Defender." }]
+    ]
+  }
+}
