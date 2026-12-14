@@ -4,7 +4,13 @@ Ein Land Rover Defender 110 im Maßstab **1:24**, der im Büro lebt, Bürohund M
 
 Gebaut mit dem **Bambu Lab CyberBrick Ultimate Kit**, gedruckt auf einem **Bambu Lab P2S**. Als Gehirn dient ein altes **iPhone 6s**.
 
-![Defender vorne links](hardware/previews/vorne-links.png)
+![Defender mit Dachträger und Box](hardware/previews/zusammenbau_vorne.png)
+
+| | |
+|---|---|
+| ![Heck mit Leiter und Reserverad-Spender](hardware/previews/zusammenbau_hinten.png) | ![Innenleben: Chassis, iPhone, Spender](hardware/previews/zusammenbau_innen.png) |
+
+### Nur die Karosse
 
 | | |
 |---|---|
@@ -49,25 +55,31 @@ Koordinaten in der STL in mm. X läuft von hinten (0) nach vorne, Y von der rech
 - **Stützen:** Baumstützen nur ab Platte, für Dach, Spiegel und Radhäuser.
 - **Hinweis:** Bambu Studio meldet eventuell kleine Netzfehler. Die automatische Reparatur beim Import reicht.
 
-## Stückliste
+## Teile
 
-| Teil | Woher | Status |
-|---|---|---|
-| Karosse | dieses Repo | fertig |
-| Felgen im Defender-Design | aus dem 3D-Modell | in Arbeit, braucht Innendurchmesser der Kit-Reifen |
-| Chassis / Bodenplatte mit iPhone-Halter | dieses Repo | in Arbeit, braucht Maße der Kit-Getriebemotoren |
-| Reserverad-Spender mit Magnet-Radkappe | dieses Repo | in Arbeit |
-| Dachreling mit Magnetraster | dieses Repo | in Arbeit |
-| Leiter | dieses Repo | in Arbeit |
-| CyberBrick Ultimate Hardware Kit | Bambu Lab | vorhanden |
-| iPhone 6s | Schublade | vorhanden |
-| Neodym-Magnete 4 × 2 mm | z. B. Bambu „CA001“ | ca. 20 Stück |
-| Federn | aus einem 1:18-Spielzeug-Buggy, gekürzt | geplant |
+Alle Druckteile liegen in [`hardware/stl/`](hardware/stl/). **Die Bauanleitung steht in [`docs/bauanleitung.md`](docs/bauanleitung.md).** Dort finden sich auch Druckeinstellungen pro Teil, Magnetbelegung und Verkabelung.
+
+| Druckteil | Datei |
+|---|---|
+| Passtest für Kit-Maße (zuerst drucken) | `00_passtest.stl` |
+| Karosse | `karosse_defender110_1-24.stl` |
+| Chassis mit iPhone-Tablett, Servohaltern, Akkuwanne | `chassis.stl` |
+| Felgen aus dem Originalmodell (hinten aufs Servo, vorne auf Achsstummel) | `felge_hinten_servo_x2.stl`, `felge_vorne_x2.stl` |
+| Achsschenkel vorne (Nachlauf) | `achsschenkel_rechts.stl`, `achsschenkel_links.stl` |
+| Reserverad-Spender (Rad, Rückplatte, Rotor, Kupplung, Radkappe, Trichter) | `spender_*.stl` |
+| Dachträger mit Reling und Magnetraster | `dachtraeger.stl` |
+| Leiter | `leiter.stl` |
+| Dachbox mit Deckel | `dachbox.stl`, `dachbox_deckel.stl` |
+
+**Antrieb:** Zwei 360°-Servos aus dem Kit treiben die Hinterräder an. Gelenkt wird über unterschiedliche Drehzahlen, vorne sitzen Nachlaufräder. Das 180°-Servo betreibt den Leckerli-Spender. Alles stammt aus dem Ultimate Kit, nur das iPhone kommt dazu.
+
+Alle Teile sind parametrisch und werden mit `python3 hardware/parts/generate.py` erzeugt. `python3 hardware/parts/assemble.py` setzt alles zusammen und prüft auf Kollisionen.
 
 ## Repo-Aufbau
 
 ```
 hardware/
+  parts/      Generator für alle Teile außer der Karosse (Parameter oben in generate.py)
   stl/        druckfertige Teile
   previews/   Vorschaubilder
   scripts/    Pipeline: 3D-Modell (GLB) → hohle, druckbare Karosse

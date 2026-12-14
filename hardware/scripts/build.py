@@ -42,13 +42,13 @@ def rear_pocket(px,py,rb,rp,dp,label,through=False):
     for k in range(iz(z0)-2,end+1): shell[:,:,k]&=~mp
     feats.append((label,px,py,round(z0,1)))
 # ladder mounts on rear right corner (seen from behind: left)
-for py in (-8,20): rear_pocket(CX+26,py,4.0,2.2,2.3,'Leiter')
+for py in (0.6,22.6): rear_pocket(CX+26,py,4.0,2.2,2.3,'Leiter')
 # spare wheel: 2 magnets + servo shaft hole
 SY=7.6
 for px in (CX-11,CX+11): rear_pocket(px,SY,4.0,2.2,2.3,'Reserverad-Magnet')
 rear_pocket(CX,SY,5.5,3.2,0,'Servo-Welle',through=True)
 # camera hole in grille
-CAMX, CAMY = CX+18, -5.0
+CAMX, CAMY = CX+18, -1.4
 zf=Z[np.where(S[ix(CAMX),iy(CAMY),:])[0].max()]
 mc=cyl_mask('z',CAMX,CAMY,3.6)
 for k in range(iz(zf-10),shape[2]): shell[:,:,k]&=~mc
@@ -68,6 +68,26 @@ for zc,r,hw in ((200.5,21.0,11.0),(75.5,19.5,9.0)):
         YY,ZZ=np.meshgrid(Y,Z,indexing='ij'); disk=(YY-YA)**2+(ZZ-zc)**2<=r*r
         for i in range(max(0,ix(xc-hw)),min(shape[0],ix(xc+hw)+1)): shell[i]&=~disk
 print('wheel envelopes cleared',flush=True)
+# chassis mount bosses on inner side walls (magnet pockets facing down), print X 65 / 130
+GZ=-39.4
+for xp in (65.0,130.0):
+    zc=xp+38.39
+    for side in (-1,1):
+        # outer skin edge in this column at height y=-24
+        row=F[:,iy(-24.0),iz(zc)]; idxs=np.where(row)[0]
+        if len(idxs)==0: continue
+        xo=X[idxs.max()] if side>0 else X[idxs.min()]
+        xin=xo-side*9.0
+        xa,xb=sorted((xo,xin))
+        box=np.zeros(shape,bool)
+        box[ix(xa):ix(xb)+1, iy(-25.6):iy(-17.0), iz(zc-6):iz(zc+6)+1]=True
+        shell|=box & F
+        xm=xo-side*5.5
+        YY,ZZ=None,None
+        A,B=np.meshgrid(X,Z,indexing='ij'); disk=(A-xm)**2+(B-zc)**2<=2.2**2
+        for j in range(iy(-25.8),iy(-25.6+2.4)+1): shell[:,j,:]&=~disk
+        feats.append(('Chassis-Magnet',round(xm,1),round(zc,1)))
+print(feats[-4:],flush=True)
 np.save(D+'/shell.npy',np.packbits(shell))
 # mesh
 from skimage import measure
