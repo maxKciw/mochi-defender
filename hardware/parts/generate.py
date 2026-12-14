@@ -23,8 +23,8 @@ OUT = os.path.normpath(os.path.join(HERE, "..", "stl"))
 TIRE_OD, TIRE_W = 30.0, 13.85          # Gummireifen: Aussen-Ø gemessen 30 mm (Datenblatt sagt 33,7); Breite PRUEFEN
 RIM_SEAT = 27.0                         # Felgenbett-Ø (gemessen ca. 27 mm, mit fit_test bestaetigen)
 SPLINE_D = 4.8                          # PRUEFEN: Servo-Abtrieb (Verzahnung) Ø
-SERVO_L, SERVO_W, SERVO_H = 22.8, 12.2, 22.7   # PRUEFEN: 9g-Servo Körper (SG90-Bauform)
-SERVO_TAB_L, SERVO_TAB_FROM_TOP, SERVO_HOLES = 32.2, 6.8, 27.6
+SERVO_L, SERVO_W, SERVO_H = 23.0, 10.0, 22.7   # 9g-Servo Körper: gemessen 23 x 10 (Höhe ohne Abtrieb angenommen)
+SERVO_TAB_L, SERVO_TAB_FROM_TOP, SERVO_HOLES = 30.0, 6.8, 26.5   # Laschen gemessen 30 mm; Löcher als Langloch 25-28 mm
 SERVO_SHAFT_FROM_END = 5.9
 MAG_D, MAG_H = 4.4, 2.4                 # Tasche für Kit-Magnet 4 x 2 mm
 CLR = 0.25                              # allgemeines Spiel
@@ -125,7 +125,7 @@ def servo_wall(y_tab, side):
     wall = box(x_mid - SERVO_TAB_L / 2 - 3, x_mid + SERVO_TAB_L / 2 + 3, wy0, wy1, 10.5, AXLE_Z + SERVO_W / 2 + 4)
     win = box(body_x0 - CLR, body_x0 + SERVO_L + CLR, wy0 - 1, wy1 + 1,
               AXLE_Z - SERVO_W / 2 - CLR, AXLE_Z + SERVO_W / 2 + CLR)
-    holes = [cyl(5, 0.95, "y", (x_mid + s * SERVO_HOLES / 2, wy0 - 1, AXLE_Z)) for s in (-1, 1)]
+    holes = [Manifold.batch_hull([cyl(5, 0.95, "y", (x_mid + s * d / 2, wy0 - 1, AXLE_Z)) for d in (25.0, 28.0)]) for s in (-1, 1)]
     return wall - win - union(holes)
 
 def chassis():
@@ -174,7 +174,7 @@ def chassis():
     tower = tower - box(tab_x - 1, tab_x + 4, SPARE["y"] - SERVO_W / 2 - CLR, SPARE["y"] + SERVO_W / 2 + CLR,
                         sz0 - CLR, sz0 + SERVO_L + CLR)
     zmid = sz0 + SERVO_L / 2
-    tower = tower - union([cyl(5, 0.95, "x", (tab_x - 1, SPARE["y"], zmid + s * SERVO_HOLES / 2)) for s in (-1, 1)])
+    tower = tower - union([Manifold.batch_hull([cyl(5, 0.95, "x", (tab_x - 1, SPARE["y"], zmid + s * d / 2)) for d in (25.0, 28.0)]) for s in (-1, 1)])
     gussets = [box(tab_x + 2.5, 30.0, SPARE["y"] + s * 8.5 - 1, SPARE["y"] + s * 8.5 + 1, 12.0, 36.0) for s in (-1, 1)]
     parts += [tower] + gussets + [box(10, tab_x + 2.5, SPARE["y"] - 9.5, SPARE["y"] + 9.5, 10.5, 12.5)]
     c = union(parts)
@@ -325,7 +325,7 @@ def fit_test():
     t = union(parts) - union(cuts)
     # Servo-Fenster als Rahmen
     frame = box(0, SERVO_TAB_L + 8, 0, SERVO_W + 8, 0, 2.5) - box(4 - CLR, 4 + SERVO_L + CLR, 4 - CLR, 4 + SERVO_W + CLR, -1, 4)
-    frame = frame - union([cyl(4, 0.95, at=(4 + SERVO_L / 2 + s * SERVO_HOLES / 2, 4 + SERVO_W / 2, -1)) for s in (-1, 1)])
+    frame = frame - union([Manifold.batch_hull([cyl(4, 0.95, at=(4 + SERVO_L / 2 + s * d / 2, 4 + SERVO_W / 2, -1)) for d in (25.0, 28.0)]) for s in (-1, 1)])
     return union([t, frame.translate([100, 33, 0])])
 
 # ---------------------------------------------------------------- main

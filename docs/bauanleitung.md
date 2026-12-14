@@ -13,7 +13,7 @@ Einige Maße der Kit-Teile sind nur angenommen. Der Passtest prüft sie, bevor d
 | Gummireifen-Sitz | 6 Ringe Ø 26,0 bis 28,5 (links nach rechts) | Den Ring nehmen, auf dem der Reifen stramm sitzt. Seinen Wert als `RIM_SEAT` eintragen (Standard 27,0). |
 | Servo-Abtrieb | 5 Bohrungen Ø 4,6 bis 5,0 | Die Bohrung nehmen, die sich mit leichtem Druck auf die Servo-Verzahnung schieben lässt, und als `SPLINE_D` eintragen (Standard 4,8). |
 | Magnete 4 × 2 mm | 3 Taschen Ø 4,2 / 4,4 / 4,6 | Die Tasche nehmen, in der der Magnet stramm sitzt, und als `MAG_D` eintragen (Standard 4,4). |
-| 9g-Servo | Rahmen mit Fenster | Das Servo muss durchs Fenster rutschen, die Laschen liegen auf. Sonst `SERVO_L`/`SERVO_W` anpassen. |
+| 9g-Servo | Rahmen mit Fenster (23 × 10 mm, Langlöcher) | Das Servo muss durchs Fenster rutschen, die Laschen liegen auf, die Schrauben treffen die Langlöcher. Sonst `SERVO_L`/`SERVO_W` anpassen. |
 
 Danach `python3 hardware/parts/generate.py` laufen lassen. Die STL-Dateien werden dann neu erzeugt.
 
