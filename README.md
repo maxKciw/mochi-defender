@@ -79,11 +79,11 @@ Alle Teile sind parametrisch und werden mit `python3 hardware/parts/generate.py`
 
 | Teil | Was | Doku |
 |---|---|---|
-| Firmware | MicroPython fürs Core Board: Fernbedienung mit Vorrang, Bluetooth zum iPhone, Spender | [`firmware/README.md`](firmware/README.md) |
+| Firmware | MicroPython fürs Core Board: Fernbedienung mit Vorrang, WLAN zum iPhone, Spender | [`firmware/README.md`](firmware/README.md) |
 | App | Expo/TypeScript fürs iPhone 6s: Mochi-Erkennung mit Apple Vision, Autopilot, Leckerli-Grenzen | [`app/README.md`](app/README.md) |
 
 ```
-iPhone (App)  ── Bluetooth LE ──►  Core Board im Auto  ◄── CyberBrick-Funk ──  Fernbedienung
+iPhone (App)  ── WLAN (WebSocket) ──►  Core Board im Auto  ◄── CyberBrick-Funk ──  Fernbedienung
  Kamera, Vision, Autopilot           Servos, Spender, LEDs                       hat immer Vorrang
 ```
 
@@ -95,7 +95,7 @@ hardware/
   stl/        druckfertige Teile
   previews/   Vorschaubilder
   scripts/    Pipeline: 3D-Modell (GLB) → hohle, druckbare Karosse
-firmware/     MicroPython fürs CyberBrick Core Board (Bluetooth, Override-Logik)
+firmware/     MicroPython fürs CyberBrick Core Board (WLAN, Override-Logik)
 app/          iPhone-App (Expo, TypeScript): Mochi-Erkennung und Autonomie
 docs/         Notizen
 ```

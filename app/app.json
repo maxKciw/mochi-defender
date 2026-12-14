@@ -11,6 +11,7 @@
       "infoPlist": {
         "NSCameraUsageDescription": "Die Kamera sucht Mochi.",
         "NSBluetoothAlwaysUsageDescription": "Bluetooth verbindet das iPhone mit dem Defender.",
+        "NSLocalNetworkUsageDescription": "Das iPhone steuert den Defender über dessen WLAN.",
         "UIRequiresFullScreen": true,
         "ITSAppUsesNonExemptEncryption": false
       }

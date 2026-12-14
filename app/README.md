@@ -1,6 +1,6 @@
 # iPhone-App
 
-Expo (SDK 52) mit TypeScript, läuft auf dem **iPhone 6s mit iOS 15**. Das iPhone liegt mit dem Bildschirm nach unten im Defender. Es erkennt Mochi mit der Kamera und fährt das Auto per Bluetooth.
+Expo (SDK 52) mit TypeScript, läuft auf dem **iPhone 6s mit iOS 15**. Das iPhone liegt mit dem Bildschirm nach unten im Defender. Es erkennt Mochi mit der Kamera und fährt das Auto über dessen WLAN (WebSocket).
 
 ## Funktionen
 - **Mochi-Erkennung** mit Apple Vision (`VNRecognizeAnimalsRequest`, erkennt Hunde und Katzen), lokal auf dem Gerät, ohne Internet. Das übernimmt das kleine native Modul in `modules/animal-detector`.
@@ -28,7 +28,7 @@ npm run typecheck
 ```
 
 ## Erste Inbetriebnahme
-1. Das Auto einschalten. In der App muss Bluetooth auf „verbunden“ springen.
+1. Das Auto einschalten und das iPhone mit dem WLAN „Mochi-Defender“ verbinden. In der App muss „WLAN Mochi-Defender“ auf „verbunden“ springen.
 2. **Testfahrt:** ▲ gedrückt halten. Fahren beide Räder vorwärts? Sonst die Firmware anpassen (siehe `firmware/README.md`).
 3. **Kamera kalibrieren:** Mochi oder ein Hundefoto links vors Auto halten. Unter „Autopilot“ muss „links“ stehen. Sonst Kamera-Drehung oder Spiegeln ändern.
 4. Leckerli-Taste testen.

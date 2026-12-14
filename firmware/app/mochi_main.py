@@ -1,7 +1,7 @@
 # Mochi Defender – Hauptprogramm fuer das Fahrzeug-Core-Board.
 #
 # Baut auf dem originalen CyberBrick-RC-Programm auf (rc_module, control, parser
-# bleiben auf dem Board). Unterschied: Zusaetzlich laeuft ein BLE-UART, ueber den
+# bleiben auf dem Board). Unterschied: Zusaetzlich laeuft ein WLAN-WebSocket (mochi_ws), ueber den
 # das iPhone faehrt und Leckerlis ausgibt. Die Fernbedienung hat immer Vorrang;
 # nach TIMEOUT_S ohne Eingabe darf wieder das iPhone.
 #
@@ -45,7 +45,7 @@ async def run():
     import rc_module
     from control import BBL_Controller
     from parser import DataParser
-    from mochi_ble import BleUart
+    from mochi_ws import WsLink
 
     if rc_module.rc_slave_init() is False:
         print("[MOCHI]rc_slave_init fehlgeschlagen")
@@ -76,19 +76,14 @@ async def run():
             ang = disp.trigger(now)
             if ang is not None:
                 servos.set_angle(SERVO_DISPENSER, ang)
-                ble.send("A T %d" % disp.count)
+                link.send("A T %d" % disp.count)
         elif cmd == "L":
             state["status_color"] = args[0]
             ctrl.led1.set_led_effect(0, 1000, 255, LED_STATUS, args[0])
         elif cmd == "C":
             arb.set_timeout(args[0])
 
-    try:
-        ble = BleUart("Mochi-Defender", on_line)
-    except Exception as e:
-        # Falls BLE neben dem CyberBrick-Funk nicht startet: Auto bleibt normal fernsteuerbar.
-        print("[MOCHI]BLE nicht verfuegbar:", e)
-        ble = None
+    link = WsLink(on_line)
 
     ctrl.led1.set_led_effect(0, 1000, 255, LED_HEAD, 0xFFFFFF)
 
@@ -128,11 +123,18 @@ async def run():
 
     async def status_task():
         while True:
-            if ble is not None and ble.connected:
-                ble.send("S %s %d %d" % (state["mode"] or ml.MODE_IDLE, disp.count, arb.timeout_ms // 1000))
+            if link.connected:
+                link.send("S %s %d %d" % (state["mode"] or ml.MODE_IDLE, disp.count, arb.timeout_ms // 1000))
             await uasyncio.sleep(0.5)
 
-    await uasyncio.gather(control_task(), status_task(), ctrl.executor_handle())
+    async def link_task():
+        # Faellt das WLAN aus, bleibt das Auto normal fernsteuerbar.
+        try:
+            await link.serve()
+        except Exception as e:
+            print("[MOCHI]WLAN nicht verfuegbar:", e)
+
+    await uasyncio.gather(control_task(), status_task(), link_task(), ctrl.executor_handle())
 
 
 def main():

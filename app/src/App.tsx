@@ -58,7 +58,7 @@ export default function App() {
     if (!hasPermission) requestPermission();
   }, []);
 
-  // Bluetooth
+  // WLAN-Verbindung zum Auto
   useEffect(() => {
     const c = new Car(setConn, (m) => {
       if (m.type === "status") setCarMode(m.mode);
@@ -160,7 +160,7 @@ export default function App() {
         <Text style={st.title}>Mochi Defender</Text>
 
         <View style={st.row}>
-          <Badge label="Bluetooth" value={conn} ok={conn === "verbunden"} />
+          <Badge label="WLAN Mochi-Defender" value={conn} ok={conn === "verbunden"} />
           <Badge label="Auto" value={carMode ?? "–"} ok={carMode === "AUTO"} />
         </View>
 

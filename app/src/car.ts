@@ -1,90 +1,88 @@
-// Bluetooth-Verbindung zum Defender (react-native-ble-plx).
-import { BleManager, Device, Subscription } from "react-native-ble-plx";
-import {
-  CarMessage, DEVICE_NAME, fromBase64, LineBuffer, parseCarLine, toBase64, UART_RX, UART_SERVICE, UART_TX,
-} from "./protocol";
+// WLAN-Verbindung zum Defender: WebSocket zum Zugangspunkt des Autos.
+// Die CyberBrick-Firmware hat kein frei nutzbares Bluetooth, deshalb spannt das
+// Auto das WLAN "Mochi-Defender" auf (siehe firmware/app/mochi_ws.py).
+import { CarMessage, CAR_URL, parseCarLine } from "./protocol";
 
 export type ConnState = "aus" | "suche" | "verbinde" | "verbunden";
 
+const CONNECT_TIMEOUT_MS = 4000;
+const SILENCE_TIMEOUT_MS = 3000;  // das Auto meldet sich alle 0,5 s
+const RETRY_MS = 2000;
+
 export class Car {
-  private manager = new BleManager();
-  private device: Device | null = null;
-  private sub: Subscription | null = null;
-  private lines = new LineBuffer();
-  private stopped = false;
-  private queue: Promise<unknown> = Promise.resolve();
+  private ws: WebSocket | null = null;
+  private open = false;
+  private stopped = true;
+  private lastRx = 0;
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private watchdog: ReturnType<typeof setInterval> | null = null;
 
   constructor(
     private onState: (s: ConnState) => void,
     private onMessage: (m: CarMessage) => void,
+    private url: string = CAR_URL,
   ) {}
 
   start() {
     this.stopped = false;
-    const ready = this.manager.onStateChange((st) => {
-      if (st === "PoweredOn") { ready.remove(); this.scan(); }
-    }, true);
+    this.connect();
+    this.watchdog = setInterval(() => {
+      if (this.open && Date.now() - this.lastRx > SILENCE_TIMEOUT_MS) this.drop();
+    }, 1000);
   }
 
-  private scan() {
+  private connect() {
     if (this.stopped) return;
     this.onState("suche");
-    this.manager.startDeviceScan([UART_SERVICE], null, (err, dev) => {
-      if (err) { setTimeout(() => this.scan(), 2000); return; }
-      if (dev && (dev.name === DEVICE_NAME || dev.localName === DEVICE_NAME)) {
-        this.manager.stopDeviceScan();
-        this.connect(dev).catch(() => setTimeout(() => this.scan(), 2000));
-      }
-    });
-    // Manche Boards senden die Service-UUID nicht im Advertising: nach 5 s ohne Filter suchen
-    setTimeout(() => {
-      if (this.device || this.stopped) return;
-      this.manager.stopDeviceScan();
-      this.manager.startDeviceScan(null, null, (err, dev) => {
-        if (!err && dev && (dev.name === DEVICE_NAME || dev.localName === DEVICE_NAME)) {
-          this.manager.stopDeviceScan();
-          this.connect(dev).catch(() => setTimeout(() => this.scan(), 2000));
-        }
-      });
-    }, 5000);
-  }
+    const ws = new WebSocket(this.url);
+    this.ws = ws;
+    this.timer = setTimeout(() => { if (this.ws === ws && !this.open) this.drop(); }, CONNECT_TIMEOUT_MS);
 
-  private async connect(dev: Device) {
-    this.onState("verbinde");
-    const d = await dev.connect({ timeout: 8000 });
-    await d.discoverAllServicesAndCharacteristics();
-    this.device = d;
-    this.sub = d.monitorCharacteristicForService(UART_SERVICE, UART_TX, (err, ch) => {
-      if (err || !ch?.value) return;
-      for (const line of this.lines.push(fromBase64(ch.value))) {
+    ws.onopen = () => {
+      if (this.ws !== ws) return;
+      this.open = true;
+      this.lastRx = Date.now();
+      this.onState("verbunden");
+    };
+    ws.onmessage = (ev) => {
+      if (this.ws !== ws || typeof ev.data !== "string") return;
+      this.lastRx = Date.now();
+      for (const line of ev.data.split("\n")) {
         const msg = parseCarLine(line);
         if (msg) this.onMessage(msg);
       }
-    });
-    d.onDisconnected(() => {
-      this.sub?.remove(); this.sub = null; this.device = null;
-      if (!this.stopped) setTimeout(() => this.scan(), 1000);
-    });
-    this.onState("verbunden");
+    };
+    ws.onclose = () => { if (this.ws === ws) this.drop(); };
+    ws.onerror = () => { if (this.ws === ws) this.drop(); };
   }
 
-  /** Sendet eine Befehlszeile. Befehle werden nacheinander geschrieben. */
+  /** Trennt die aktuelle Verbindung und versucht es nach kurzer Pause erneut. */
+  private drop() {
+    const ws = this.ws;
+    this.ws = null;
+    this.open = false;
+    if (this.timer) { clearTimeout(this.timer); this.timer = null; }
+    if (ws) {
+      ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null;
+      try { ws.close(); } catch { /* schon zu */ }
+    }
+    if (this.stopped) return;
+    this.onState("suche");
+    this.timer = setTimeout(() => this.connect(), RETRY_MS);
+  }
+
+  /** Sendet eine Befehlszeile. */
   send(line: string) {
-    const d = this.device;
-    if (!d) return;
-    this.queue = this.queue
-      .then(() => d.writeCharacteristicWithoutResponseForService(UART_SERVICE, UART_RX, toBase64(line)))
-      .catch(() => undefined);
+    if (!this.open || !this.ws) return;
+    try { this.ws.send(line); } catch { this.drop(); }
   }
 
-  get connected() { return this.device !== null; }
+  get connected() { return this.open; }
 
   stop() {
     this.stopped = true;
-    this.manager.stopDeviceScan();
-    this.sub?.remove();
-    this.device?.cancelConnection().catch(() => undefined);
-    this.device = null;
+    if (this.watchdog) { clearInterval(this.watchdog); this.watchdog = null; }
+    this.drop();
     this.onState("aus");
   }
 }

@@ -1,10 +1,8 @@
-// BLE-Protokoll zwischen iPhone und Core Board (Nordic UART Service).
-// Muss zu firmware/app/mochi_logic.py passen.
+// Protokoll zwischen iPhone und Core Board: Textzeilen ueber WebSocket im WLAN des Autos.
+// Muss zu firmware/app/mochi_logic.py und mochi_ws.py passen.
 
-export const UART_SERVICE = "6E400001-B5A3-F393-E0A9-E50E24DCCA9E";
-export const UART_RX = "6E400002-B5A3-F393-E0A9-E50E24DCCA9E"; // iPhone schreibt
-export const UART_TX = "6E400003-B5A3-F393-E0A9-E50E24DCCA9E"; // Auto meldet
-export const DEVICE_NAME = "Mochi-Defender";
+export const CAR_SSID = "Mochi-Defender";
+export const CAR_URL = "ws://192.168.4.1/";
 
 export type CarMode = "MANUAL" | "AUTO" | "IDLE";
 
@@ -47,32 +45,4 @@ export class LineBuffer {
     if (this.buf.length > 256) this.buf = "";
     return lines.filter((l) => l.trim().length > 0);
   }
-}
-
-// Base64 (ASCII) – react-native-ble-plx erwartet Base64-Strings.
-const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-
-export function toBase64(text: string): string {
-  let out = "";
-  for (let i = 0; i < text.length; i += 3) {
-    const a = text.charCodeAt(i), b = text.charCodeAt(i + 1), c = text.charCodeAt(i + 2);
-    const n = (a << 16) | ((b || 0) << 8) | (c || 0);
-    out += B64[(n >> 18) & 63] + B64[(n >> 12) & 63];
-    out += i + 1 < text.length ? B64[(n >> 6) & 63] : "=";
-    out += i + 2 < text.length ? B64[n & 63] : "=";
-  }
-  return out;
-}
-
-export function fromBase64(b64: string): string {
-  const clean = b64.replace(/[^A-Za-z0-9+/]/g, "");
-  let out = "";
-  for (let i = 0; i < clean.length; i += 4) {
-    const n = (B64.indexOf(clean[i]) << 18) | (B64.indexOf(clean[i + 1]) << 12) |
-      ((B64.indexOf(clean[i + 2]) & 63) << 6) | (B64.indexOf(clean[i + 3]) & 63);
-    out += String.fromCharCode((n >> 16) & 255);
-    if (clean[i + 2] !== undefined) out += String.fromCharCode((n >> 8) & 255);
-    if (clean[i + 3] !== undefined) out += String.fromCharCode(n & 255);
-  }
-  return out;
 }
