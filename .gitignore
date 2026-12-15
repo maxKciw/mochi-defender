@@ -59,3 +59,7 @@ __pycache__/
 app/ios/
 app/android/
 .DS_Store
+
+# Original-Modell der Karosse: Lizenz ungeprueft, bleibt lokal
+hardware/handover_karosse/original/
+__pycache__/

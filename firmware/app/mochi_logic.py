@@ -1,7 +1,8 @@
 # Mochi Defender – reine Logik ohne Hardware, laeuft auch auf dem PC (Tests).
 #
 # Protokoll iPhone -> Auto (eine Zeile pro Befehl):
-#   D <links> <rechts>     Fahren, -100..100 (vorwaerts positiv)
+#   D <links> <rechts>     Fahren, -100..100 (vorwaerts positiv). Das Auto hat Lenkung und Heckantrieb:
+#                          car_command() macht daraus Gas und Lenkeinschlag.
 #   T                      ein Leckerli ausgeben
 #   L <rrggbb>             Statuslicht setzen (hex)
 #   C <timeout_s>          Uebernahme-Timeout der Fernbedienung setzen (1..600)
@@ -122,9 +123,35 @@ def parse_line(line):
     return None
 
 
-def wheel_speeds(left, right, invert_left=False, invert_right=True):
-    """Fahrbefehl -> Servo-Geschwindigkeiten. Die Servos sind gespiegelt eingebaut,
-    deshalb dreht eine Seite fuer 'vorwaerts' andersherum."""
-    l = -left if invert_left else left
-    r = -right if invert_right else right
-    return clamp(l, -100, 100), clamp(r, -100, 100)
+def car_command(left, right, creep=0.6):
+    """Fahrbefehl links/rechts -> (gas, lenkung), beide -100..100. Lenkung positiv = nach rechts.
+
+    Das iPhone denkt in zwei Raedern (links/rechts). Das Auto lenkt aber vorne und treibt
+    hinten an. Gas ist der Mittelwert, die Lenkung das Verhaeltnis der beiden Seiten.
+    Auf der Stelle drehen kann das Auto nicht: Dann faehrt es langsam vorwaerts mit
+    vollem Einschlag (creep = Anteil der Drehgeschwindigkeit).
+    """
+    l = clamp(left, -100, 100)
+    r = clamp(right, -100, 100)
+    total = abs(l) + abs(r)
+    if total == 0:
+        return 0, 0
+    gas = (l + r) / 2
+    turn = (l - r) / 2
+    steer = 100 * (l - r) / total
+    if abs(gas) < creep * abs(turn):
+        gas = creep * abs(turn)
+    return int(round(gas)), int(round(clamp(steer, -100, 100)))
+
+
+def steer_angle(steer, center=90, max_deg=28, invert=False):
+    """Lenkung -100..100 -> Winkel des Lenkservos. 28 Grad am Servo sind etwa 30 Grad am Rad."""
+    s = -steer if invert else steer
+    return int(round(clamp(center + max_deg * s / 100, 0, 180)))
+
+
+def motor_speeds(gas, invert_left=False, invert_right=True, full=2048):
+    """Gas -100..100 -> Werte fuer die zwei Antriebsmotoren (-2048..2048). Beide treiben gleich an;
+    die Motoren sind gespiegelt eingebaut, deshalb dreht eine Seite andersherum."""
+    v = int(round(clamp(gas, -100, 100) * full / 100))
+    return (-v if invert_left else v), (-v if invert_right else v)

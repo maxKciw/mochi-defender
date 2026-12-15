@@ -6,8 +6,8 @@
 # nach TIMEOUT_S ohne Eingabe darf wieder das iPhone.
 #
 # Belegung Receiver Shield:
-#   Servo 1 = Antrieb rechts (360 Grad), Servo 2 = Antrieb links (360 Grad)
-#   Servo 3 = Leckerli-Spender (180 Grad), LED1 = Hub mit 4 LEDs
+#   Motor 1 = Antrieb rechts, Motor 2 = Antrieb links (030-Motor mit 1:48-Getriebe)
+#   Servo 1 = Lenkung (180 Grad), Servo 3 = Leckerli-Spender, LED1 = Hub mit 4 LEDs
 #   LED-Index: Bit0 Scheinwerfer rechts, Bit1 Scheinwerfer links, Bit2 Status, Bit3 frei
 import sys
 import gc
@@ -22,8 +22,10 @@ sys.path.append("/bbl")
 import mochi_logic as ml
 
 TIMEOUT_S = 10            # Uebernahme-Timeout der Fernbedienung (per App aenderbar)
-SERVO_RIGHT, SERVO_LEFT, SERVO_DISPENSER = 1, 2, 3
-INVERT_LEFT, INVERT_RIGHT = False, True   # nach dem ersten Test ggf. tauschen
+MOTOR_RIGHT, MOTOR_LEFT = 1, 2
+SERVO_STEER, SERVO_DISPENSER = 1, 3
+INVERT_LEFT, INVERT_RIGHT = True, False   # am Auto getestet: rechts laeuft ohne Umkehr vorwaerts, links braucht die Umkehr
+STEER_CENTER, STEER_MAX_DEG, STEER_INVERT = 90, 28, False   # Geradeauslauf mit STEER_CENTER trimmen
 LED_HEAD, LED_STATUS = 0b0011, 0b0100
 COLOR = {ml.MODE_MANUAL: 0x0040FF, ml.MODE_AUTO: 0x00FF40, ml.MODE_IDLE: 0x302000}
 
@@ -61,7 +63,9 @@ async def run():
     arb = ml.Arbiter(TIMEOUT_S)
     disp = ml.Dispenser()
     servos = ctrl.servos
+    motors = ctrl.motors
     servos.set_angle(SERVO_DISPENSER, disp.rest_angle())
+    servos.set_angle(SERVO_STEER, STEER_CENTER)          # Lenkung beim Start in die Mitte
     state = {"mode": None, "status_color": None}
 
     def on_line(line):
@@ -111,9 +115,16 @@ async def run():
                     ctrl.stop("BEHAVIOR")
             else:
                 l, r = arb.auto_drive(now)
-                sl, sr = ml.wheel_speeds(l, r, INVERT_LEFT, INVERT_RIGHT)
-                servos.set_speed(SERVO_LEFT, sl)
-                servos.set_speed(SERVO_RIGHT, sr)
+                gas, steer = ml.car_command(l, r)
+                ml_l, ml_r = ml.motor_speeds(gas, INVERT_LEFT, INVERT_RIGHT)
+                motors.set_speed(MOTOR_LEFT, ml_l)
+                motors.set_speed(MOTOR_RIGHT, ml_r)
+                if mode == ml.MODE_AUTO:              # im Leerlauf bleibt die Lenkung, wo sie ist
+                    ang = ml.steer_angle(steer, STEER_CENTER, STEER_MAX_DEG, STEER_INVERT)
+                    if ang != state.get("ang"):
+                        state["ang"] = ang
+                        print("[MOCHI]lenk", l, r, gas, ang)     # DEBUG
+                    servos.set_angle(SERVO_STEER, ang)
 
             if mode != state["mode"]:
                 state["mode"] = mode

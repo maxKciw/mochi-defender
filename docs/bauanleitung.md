@@ -10,7 +10,7 @@ Einige Maße der Kit-Teile sind nur angenommen. Der Passtest prüft sie, bevor d
 
 | Prüfen | Teil auf dem Passtest | Wenn es nicht passt |
 |---|---|---|
-| Gummireifen-Sitz | 6 Ringe Ø 26,0 bis 28,5 (links nach rechts) | Den Ring nehmen, auf dem der Reifen stramm sitzt. Seinen Wert als `RIM_SEAT` eintragen (Standard 27,0). |
+| Gummireifen-Sitz | 6 Ringe Ø 29,0 bis 31,5 (links nach rechts) | Den Ring nehmen, auf dem der Reifen stramm sitzt. Seinen Wert als `RIM_SEAT` eintragen (Standard 30,0). Die Felge ist 19 mm breit: an beiden Rändern 2 mm mit Ø 30 für die Flansche des Reifens, dazwischen die Erhöhung `RIM_RIDGE` (Ø 31,0), über die der Reifen schnappt. |
 | Servo-Abtrieb | 5 Bohrungen Ø 4,6 bis 5,0 | Die Bohrung nehmen, die sich mit leichtem Druck auf die Servo-Verzahnung schieben lässt, und als `SPLINE_D` eintragen (Standard 4,8). |
 | Magnete 4 × 2 mm | 3 Taschen Ø 4,2 / 4,4 / 4,6 | Die Tasche nehmen, in der der Magnet stramm sitzt, und als `MAG_D` eintragen (Standard 4,4). |
 | 9g-Servo | Rahmen mit Fenster (23 × 10 mm, Langlöcher) | Das Servo muss durchs Fenster rutschen, die Laschen liegen auf, die Schrauben treffen die Langlöcher. Sonst `SERVO_L`/`SERVO_W` anpassen. |
@@ -24,7 +24,8 @@ Alle Teile in PLA, 0,4-mm-Düse, 0,2 mm Schichthöhe. Wo nichts steht: 3 Wände,
 
 | Datei | Anzahl | Hinweise |
 |---|---|---|
-| `karosse_defender110_1-24.stl` | 1 | Offener Boden auf die Platte. Baumstützen nur ab Platte (Dach, Spiegel, Radhäuser). |
+| `karosse_defender90.stl` | 1 | Defender 90 von 1997, in der Mitte verlängert (Standard, `BODY = "defender90"` im Generator). Offener Boden auf die Platte. Baumstützen nur ab Platte (Magnet-Sockel innen, Schnorchel, Radhäuser). Erzeugt von `hardware/scripts/body_d90.py`. |
+| `karosse_defender110_1-24.stl` | 1 | Alternative: neuer Defender 110 (`BODY = "defender110"`, dann alle Teile neu erzeugen). |
 | `chassis.stl` | 1 | Wie es liegt drucken. Baumstützen unter dem iPhone-Tablett. |
 | `felge_hinten_servo_x2.stl` | 2 | Felgenstern nach oben, keine Stützen. |
 | `felge_vorne_x2.stl` | 2 | wie oben |
@@ -68,13 +69,15 @@ Insgesamt 16 Magnete, immer paarweise. **Vor dem Einkleben die Polung prüfen.**
 | Dach | 4 Taschen | 4 Füße am Dachträger |
 | Leiter | 2 Taschen am Heck | 2 Pads der Leiter |
 | Reserverad | 2 Taschen an der Heckklappe | 2 Abstandshalter der Rückplatte |
-| Chassis | 4 Taschen unten an den Schwellern | 4 Pads am Chassis |
+| Chassis | 4 Sockel innen an den Schwellern | 4 Säulen am Chassis. Beim Defender 90 mit **Magneten 8 × 4 mm** (8 Stück, nicht aus dem Kit), beim 110 mit Kit-Magneten. |
 | Dachträger oben | – | 6 Taschen als Raster für Zubehör, z. B. 2 für die Dachbox |
 
 ### Chassis
 1. **Antriebsservos (360°):** Von außen durch die Fenster der beiden Halteplatten hinten schieben, der Abtrieb zeigt nach außen. Die Laschen mit den Servo-Schrauben festschrauben.
 2. **Hinterräder:** Reifen auf die hinteren Felgen ziehen. Felge auf die Servo-Verzahnung drücken und mit der Servo-Schraube von außen sichern.
-3. **Achsschenkel vorne:** Zapfen von oben in die Lager vorne am Chassis stecken. Von unten mit M2,5 × 6 und einer Scheibe sichern, aber nicht festknallen, der Schenkel muss frei drehen. Das sind Nachlaufräder wie beim Einkaufswagen. Gelenkt wird über die unterschiedliche Drehzahl der Hinterräder.
+3. **Achsschenkel vorne:** Den dicken Zapfen (Ø 6 mm) von oben in die Lagerhülse am vorderen Querbalken stecken, er schaut unten 0,4 mm heraus. Von unten eine gedruckte Scheibe Ø 11 (`scheiben_x4.stl`) auflegen und mit M2,5 × 6 in den Zapfen schrauben. Die Scheibe klemmt am Zapfen, nicht an der Hülse: fest anziehen, der Schenkel dreht trotzdem frei (etwa ±40°) und kann nicht mehr herausfallen. Etwas Fett in die Hülse. Das sind Nachlaufräder wie beim Einkaufswagen, gelenkt wird über die unterschiedliche Drehzahl der Hinterräder.
+   **Vorderräder:** Felge auf den Achsstummel (Ø 5 mm) schieben, Scheibe Ø 8 in die Senkung, M2,5 × 6 in den Stummel schrauben.
+   **Rückstellung:** Je ein Gummi aus dem Kit vom Zapfen innen am Achsschenkel zum Pfosten in der Mitte des Querbalkens spannen. Die Gummis ziehen die Räder auf Geradeauslauf. Ist ein Gummi zu lang, doppelt nehmen.
 4. **Vorderräder:** Reifen auf die vorderen Felgen ziehen, auf die Achsstummel stecken und mit M2,5 × 6 und Scheibe sichern.
 5. **Spender-Servo (180°):** Von hinten in den Turm, der Abtrieb zeigt nach hinten.
 6. **Akku:** In die Wanne legen und mit der Nylonschnur durch die vier Schlitze festbinden.

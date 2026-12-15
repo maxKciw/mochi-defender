@@ -19,7 +19,7 @@ MicroPython für das **Multi-Function Core Board auf dem Receiver Shield** im De
 | `tests/test_logic.py` | `python3 -m unittest discover -s firmware/tests` |
 
 ## Aufspielen
-1. Zuerst das Auto ganz normal mit der CyberBrick-App einrichten und eine Konfiguration aufspielen, dann ist `rc_config` vorhanden. Empfohlene Belegung: linker Stick steuert Servo 1 und 2 im Tank-Modus (360°-Servos), eine Taste schaltet Servo 3 zwischen 45° und 135° (Leckerli).
+1. Zuerst das Auto ganz normal mit der CyberBrick-App einrichten und eine Konfiguration aufspielen, dann ist `rc_config` vorhanden. Empfohlene Belegung: ein Stick gibt Gas auf Motor 1 und 2 (Motor 1 umgekehrt, die Motoren sind gespiegelt eingebaut), der andere lenkt mit Servo 1 (180°), eine Taste schaltet Servo 3 zwischen 45° und 135° (Leckerli).
 2. Das Core Board per USB-C anschließen und `mpremote` installieren: `pip install mpremote`.
 3. Das Original-`boot.py` sichern: `mpremote resume fs cp :boot.py boot_original.py`
    Immer mit `resume` arbeiten: Ohne startet mpremote das CyberBrick-Programm per Soft-Reset neu und kommt nicht in die Konsole.
@@ -38,4 +38,5 @@ MicroPython für das **Multi-Function Core Board auf dem Receiver Shield** im De
 
 ## Noch ungetestet
 - Ob das WLAN neben dem CyberBrick-Funk der Fernbedienung stabil läuft. Der Start auf dem Board ist geprüft (WLAN sichtbar, WebSocket-Selbsttest bestanden), die Fernbedienung parallel dazu noch nicht.
-- Die Drehrichtung der Antriebsservos. In der App gibt es eine Testfahrt. Läuft ein Rad falsch herum, in `mochi_main.py` `INVERT_LEFT` bzw. `INVERT_RIGHT` tauschen.
+- Antrieb und Lenkung am echten Auto. Anschluss: Motor 1 = rechts, Motor 2 = links, Servo 1 = Lenkung, Servo 3 = Spender. Läuft ein Rad falsch herum, in `mochi_main.py` `INVERT_LEFT` bzw. `INVERT_RIGHT` tauschen. Lenkt er falsch herum: `STEER_INVERT`. Zieht er zur Seite: `STEER_CENTER` um ein paar Grad ändern.
+- Das iPhone schickt weiter Werte für links und rechts. Die Firmware macht daraus Gas und Lenkeinschlag (`car_command`). Auf der Stelle drehen geht nicht mehr: Daraus wird eine enge Kurve vorwärts.

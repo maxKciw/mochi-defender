@@ -69,9 +69,31 @@ class ParseTest(unittest.TestCase):
         self.assertIsNone(ml.parse_line("X"))
         self.assertIsNone(ml.parse_line("L zzzzzz"))
 
-    def test_wheels(self):
-        self.assertEqual(ml.wheel_speeds(50, 50), (50, -50))
-        self.assertEqual(ml.wheel_speeds(50, 50, True, False), (-50, 50))
+    def test_geradeaus_und_rueckwaerts(self):
+        self.assertEqual(ml.car_command(50, 50), (50, 0))
+        self.assertEqual(ml.car_command(-40, -40), (-40, 0))
+        self.assertEqual(ml.car_command(0, 0), (0, 0))
+
+    def test_kurve(self):
+        gas, steer = ml.car_command(60, 20)
+        self.assertEqual((gas, steer), (40, 50))          # links schneller = nach rechts
+        self.assertEqual(ml.car_command(20, 60), (40, -50))
+
+    def test_drehen_auf_der_stelle_wird_enge_kurve(self):
+        self.assertEqual(ml.car_command(50, -50), (30, 100))
+        self.assertEqual(ml.car_command(-50, 50), (30, -100))
+
+    def test_lenkwinkel(self):
+        self.assertEqual(ml.steer_angle(0), 90)
+        self.assertEqual(ml.steer_angle(100), 118)
+        self.assertEqual(ml.steer_angle(-100), 62)
+        self.assertEqual(ml.steer_angle(100, invert=True), 62)
+        self.assertEqual(ml.steer_angle(50, center=93), 107)
+
+    def test_motoren(self):
+        self.assertEqual(ml.motor_speeds(50), (1024, -1024))
+        self.assertEqual(ml.motor_speeds(-100, True, False), (2048, -2048))
+        self.assertEqual(ml.motor_speeds(300), (2048, -2048))
 
 
 if __name__ == "__main__":
